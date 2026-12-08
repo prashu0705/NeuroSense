@@ -1,50 +1,49 @@
 # Dataset acquisition and source register
 
-Dataset discovery is not the same as permission to reuse. Check the live source record, data descriptor, licence, consent scope, access criteria and publication rules before download. Data remain local and are not committed to Git.
+Check the source's live access terms, licence, consent scope, data-use agreement and label provenance before reuse. Data stay local; never commit raw participant files or recordings to the public repo.
 
-## 1. Multiple sclerosis — most immediately accessible digital cohort
+## Multiple sclerosis — mobile and wearable cohort
 **Modeling Multiple Sclerosis using Mobile and Wearable Sensor Data**
-- Official record: https://zenodo.org/records/10497826
-- DOI: https://doi.org/10.5281/zenodo.10497826
-- 2024 dataset; 74 people with MS and 30 healthy controls.
-- Modalities include arm-worn heart-rate measurements, smartphone app data (e.g. phone locks), hospital health-record fields and self-reported validated questionnaires.
-- Archive is approximately 3 GB. Use `scripts/fetch_zenodo.py` to list and download selected files; checksum verification is included.
-- It is a small feasibility cohort. Avoid high-capacity models and claims of broad generalisability.
+- Official record: https://zenodo.org/records/10497826 (DOI: 10.5281/zenodo.10497826)
+- 2024 cohort: 74 people with MS and 30 healthy controls.
+- Modalities include arm-worn heart-rate, smartphone app data (e.g. phone locks), hospital health-record variables and validated self-report questionnaires.
+- Archive is about 3 GB. List assets with `python scripts/fetch_zenodo.py --record 10497826 --list`; download only a selected filename with checksum verification.
+- Nature npj Digital Medicine data/code availability: https://www.nature.com/articles/s41746-024-01025-8
+- Small feasibility cohort; avoid broad generalisation claims.
 
-## 2. Parkinson's — mPower
-- Synapse study portal: https://www.synapse.org/Synapse:syn4993293
-- mPower public researcher portal: https://www.synapse.org/Synapse:syn4993293/datasets/
-- Device/task metadata include touchscreen, accelerometer, microphone, gyroscope and magnetometer; assessments include phonation, gait, motor coordination and cognition.
-- Requires qualified researcher access, a validated Synapse account, data-use statement and terms. Do not scrape or bypass access.
-- Reproduction code: https://github.com/Sage-Bionetworks/mPowerRerun
-- Related code: https://github.com/GuanLab/PDDB
-- Read label provenance carefully; reported outcomes and clinical assessments are not interchangeable.
+## Parkinson's — mPower
+- Synapse portal: https://www.synapse.org/Synapse:syn4993293/datasets/
+- Includes mobile touchscreen, accelerometer, microphone, gyroscope and magnetometer; tasks include phonation, gait, motor coordination and cognition.
+- Qualified researcher access, validated Synapse account, data-use statement and terms apply. Use `scripts/synapse_download.py` only after authorisation.
+- Study help/consent: https://parkinsonmpower.org/study/help and https://parkinsonmpower.org/study/consent
+- Research code: https://github.com/Sage-Bionetworks/mPowerRerun and https://github.com/GuanLab/PDDB
+- Verify the distinction between self-report and clinical labels.
 
-## 3. MCI / dementia — DementiaBank
+## MCI / dementia — DementiaBank
 - Access tiers: https://talkbank.org/dementia/access.html
-- The corpus has open, registration-required and controlled-access resources. Most participant data require registered established researcher status and a request/data-use agreement.
-- Speech, transcripts and structured interview tasks can support language/cognition research.
-- Language, education, age, interview task and microphone conditions are confounders.
+- Most participant data are controlled access; registered established researchers request access and agree to TalkBank Ground Rules.
+- Speech, transcripts and structured interview tasks can support specific cognitive/language research. Account for age, language, education and recording protocol confounds.
 
-## 4. Stroke / aphasia — AphasiaBank
+## Stroke / aphasia — AphasiaBank
 - https://aphasia.talkbank.org/
-- Check current registration and reuse conditions. Suitable for aphasia/language function research, not undifferentiated stroke diagnosis.
-- Define a specific endpoint such as language impairment score or task performance.
+- Check current TalkBank terms. Use for aphasia/language function research, not as an all-stroke diagnostic dataset. Predefine a functional endpoint.
 
-## 5. Brain lesions / tumours — separate MRS/MRSI cohort
-**Brain lesion MRI and co-related MRS Spectroscopy Dataset**
-- Current version 3 page: https://data.mendeley.com/datasets/v3gwhkyjsg/3
+## Epilepsy — EEG cohort (not phone sensor diagnosis)
+- CHB-MIT Scalp EEG Database: https://physionet.org/content/chbmit/1.0.0/
+- Use established EEG data and event annotations for seizure research. Phone motion and camera PPG are not seizure detectors.
+
+## Alzheimer's / MCI imaging cohort (separate candidate)
+- ADNI data access: https://adni.loni.usc.edu/data-samples/access-data/
+- Requires application and data-use commitments. This is not a smartphone cohort; do not merge it with mobile cohorts without matched participants and compatible outcomes.
+
+## Brain lesions / tumours — separate MRS extension
+- Mendeley current v3 page: https://data.mendeley.com/datasets/v3gwhkyjsg/3
 - DOI: https://doi.org/10.17632/v3gwhkyjsg.3
 - Data paper: https://pmc.ncbi.nlm.nih.gov/articles/PMC11803204/
-- Data paper describes MRI, MRS and expert diagnosis; acquisition at 1.5 T at Al-Andalus Oncology Centre. Version 3's live files must be inspected before assuming downloadable archive availability.
-- Mendeley version 3 metadata page lists CC BY 4.0; confirm the exact file/version licence and patient-level linkage before reuse.
-- MRSDB catalogue: https://mrsdb.spectroscopy.org/
-- Osprey: https://github.com/schorschinho/osprey
-- FID-A: https://github.com/CIC-methods/FID-A
-- Do not use the dataset as a general neurodegeneration cohort; its described scope is brain lesions.
+- Paper describes MRI, MRS and expert diagnoses acquired at 1.5 T. Check the v3 page for downloadable files before assuming the archive is available; its metadata and file-list presentations have differed.
+- MRSDB: https://mrsdb.spectroscopy.org/
+- Osprey: https://github.com/schorschinho/osprey ; FID-A: https://github.com/CIC-methods/FID-A
+- Record scanner vendor, field strength, sequence, TE/TR, voxel, fitting-software version, linewidth, SNR and CRLB/uncertainty.
 
-## 6. Epilepsy
-Ordinary phone motion/PPG cannot diagnose seizures. For epilepsy model development, use labelled EEG cohorts with appropriate permissions and clinician-confirmed event labels; treat phone event diaries as exploratory patient-reported context only.
-
-## Required intake record
-For every dataset version, save: source URL/DOI, date accessed, licence/terms, source paper, cohort size, participant count, endpoint, label provenance, modality availability, file checksums, site/device details, inclusion/exclusion criteria and missingness. Do not place raw files in this repository.
+## Intake checklist
+Read data descriptor; verify licence/DUA/consent and redistribution conditions; record version/access date/hash; document cohort/labels/endpoint/metadata; define participant splits before modelling; inspect modality missingness; keep raw data outside Git.

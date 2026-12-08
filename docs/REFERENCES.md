@@ -1,15 +1,16 @@
-# Primary datasets and software references
+# Primary datasets and software
 - MS mobile/wearable paper: https://www.nature.com/articles/s41746-024-01025-8
 - MS Zenodo dataset: https://zenodo.org/records/10497826
-- mPower public researcher portal: https://www.synapse.org/Synapse:syn4993293/datasets/
-- mPower study description: https://parkinsonmpower.org/study/help
-- mPower data terms / consent: https://parkinsonmpower.org/study/consent
-- mPower rerun code: https://github.com/Sage-Bionetworks/mPowerRerun
+- mPower portal: https://www.synapse.org/Synapse:syn4993293/datasets/
+- mPower study terms: https://parkinsonmpower.org/study/consent
+- mPower rerun: https://github.com/Sage-Bionetworks/mPowerRerun
 - PDDB code: https://github.com/GuanLab/PDDB
-- DementiaBank access levels: https://talkbank.org/dementia/access.html
+- DementiaBank data access: https://talkbank.org/dementia/access.html
 - AphasiaBank: https://aphasia.talkbank.org/
-- Brain lesion MRI + MRS data paper: https://pmc.ncbi.nlm.nih.gov/articles/PMC11803204/
-- Brain lesion MRI + MRS Mendeley record v3: https://data.mendeley.com/datasets/v3gwhkyjsg/3
+- CHB-MIT EEG: https://physionet.org/content/chbmit/1.0.0/
+- ADNI data access: https://adni.loni.usc.edu/data-samples/access-data/
+- Brain lesion MRI/MRS data paper: https://pmc.ncbi.nlm.nih.gov/articles/PMC11803204/
+- Mendeley brain lesion MRS v3: https://data.mendeley.com/datasets/v3gwhkyjsg/3
 - MRSDB: https://mrsdb.spectroscopy.org/
-- Osprey MRS processing: https://github.com/schorschinho/osprey
+- Osprey: https://github.com/schorschinho/osprey
 - FID-A: https://github.com/CIC-methods/FID-A
