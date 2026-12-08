@@ -40,14 +40,18 @@ class _PpgCapturePageState extends State<PpgCapturePage> {
   }
 
   void _onFrame(CameraImage image) {
-    if (!capturing || image.planes.isEmpty) return;
+    if (!capturing || image.planes.isEmpty || started == null) return;
+    if (DateTime.now().difference(started!) >= const Duration(seconds: 30)) {
+      stopCapture();
+      return;
+    }
     frameCounter++;
     if (frameCounter % 2 != 0) return;
     final plane = image.planes.first;
     final bytes = plane.bytes;
     final width = image.width, height = image.height;
-    // Sample a central ROI; BGRA iOS uses the green channel. Android YUV420 uses
-    // luma as an optical-intensity proxy, not a calibrated green-channel PPG signal.
+    // Central ROI; iOS BGRA samples green. Android YUV420 samples luma,
+    // which is only an optical-intensity proxy and not calibrated green PPG.
     double sum = 0; int count = 0;
     final x0 = (width * 0.35).round(), x1 = (width * 0.65).round();
     final y0 = (height * 0.35).round(), y1 = (height * 0.65).round();
@@ -60,7 +64,6 @@ class _PpgCapturePageState extends State<PpgCapturePage> {
     if (count == 0) return;
     samples.add({'t_ms': DateTime.now().difference(started!).inMilliseconds,
       'optical_intensity': sum / count});
-    if (samples.length >= 1200) stopCapture();
   }
 
   Future<void> startCapture() async {
@@ -68,7 +71,7 @@ class _PpgCapturePageState extends State<PpgCapturePage> {
     samples.clear(); frameCounter = 0; started = DateTime.now(); capturing = true;
     try {
       await controller!.startImageStream(_onFrame);
-      if (mounted) setState(() => message = 'Capturing. Keep fingertip still; do not press hard.');
+      if (mounted) setState(() => message = 'Capturing for 30 seconds. Keep fingertip still; do not press hard.');
     } catch (e) { capturing = false; if (mounted) setState(() => message = 'Could not start image stream: $e'); }
   }
 
@@ -84,8 +87,7 @@ class _PpgCapturePageState extends State<PpgCapturePage> {
     final file = File('${dir.path}/neurosense_ppg_${DateTime.now().millisecondsSinceEpoch}.json');
     await file.writeAsString(const JsonEncoder.withIndent('  ').convert({
       'schema_version': '0.1', 'modality': 'camera_optical_intensity_ppg_experimental',
-      'notice': 'Not ECG; exploratory pulse signal only; no diagnosis.',
-      'samples': samples,
+      'notice': 'Not ECG; exploratory pulse signal only; no diagnosis.', 'samples': samples,
     }));
     if (mounted) setState(() => message = 'Saved locally: ${file.path}');
   }
@@ -118,7 +120,7 @@ class _PpgCapturePageState extends State<PpgCapturePage> {
           child: const Text('Export locally')),
       ]),
       Text('Samples: ${samples.length}'),
-      const Text('Important: camera PPG is sensitive to device, skin contact, motion, light and temperature. Android Y-plane sampling here is only a brightness proxy. Validate each device/protocol before research use.'),
+      const Text('Camera PPG is sensitive to device, contact, motion, light and temperature. Android Y-luma is only a brightness proxy. Validate every device/protocol before research use.'),
     ]),
   );
 }
