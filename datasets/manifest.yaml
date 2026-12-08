@@ -1,0 +1,36 @@
+tracks:
+  parkinsons:
+    sources:
+      - name: mPower
+        url: https://www.synapse.org/Synapse:syn4993293
+        modalities: [voice, tapping, walking, questionnaires]
+        access: researcher_terms
+        label_caveat: verify_self_report_vs_clinician_confirmation
+  multiple_sclerosis:
+    sources:
+      - name: mobile_wearable_ms
+        url: https://doi.org/10.5281/zenodo.10497826
+        modalities: [wearable_heart_rate, smartphone, self_report, clinical_metadata]
+        access: verify_live_record_license
+  mci_dementia:
+    sources:
+      - name: DementiaBank_Pitt
+        url: https://talkbank.org/dementia/access/Repository
+        modalities: [speech, transcripts, cognitive_interview]
+        access: registration_and_data_use_agreement
+  stroke_aphasia:
+    sources:
+      - name: AphasiaBank
+        url: https://aphasia.talkbank.org/
+        modalities: [speech, language_tasks]
+        access: verify_terms
+  epilepsy:
+    status: exploratory_only
+    note: phone_imu_not_a_standalone_seizure_detector
+  brain_lesions_mrs:
+    separate_extension: true
+    sources:
+      - name: brain_lesion_mri_mrs
+        url: https://data.mendeley.com/datasets/v3gwhkyjsg/3
+        modalities: [MRI, MRS, expert_diagnosis]
+        access: verify_version_license_and_patient_linkage
