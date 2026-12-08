@@ -49,8 +49,8 @@ class _CapturePageState extends State<CapturePage> {
     if (audioOn) { await recorder.stop(); setState(() => audioOn = false); return; }
     if (!await recorder.hasPermission()) { setState(() => status = 'Microphone permission denied'); return; }
     final dir = await getApplicationDocumentsDirectory();
-    audioPath = '${dir.path}/voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
-    await recorder.start(const RecordConfig(encoder: AudioEncoder.aacLc), path: audioPath!);
+    audioPath = '${dir.path}/voice_${DateTime.now().millisecondsSinceEpoch}.wav';
+    await recorder.start(const RecordConfig(encoder: AudioEncoder.wav), path: audioPath!);
     setState(() => audioOn = true);
   }
 

@@ -1,14 +1,17 @@
 # Flutter acquisition prototype
 
-Tasks:
-- finger tapping with timestamps;
-- microphone recording;
-- accelerometer and gyroscope capture;
-- experimental camera optical-intensity / PPG capture;
-- explicit local JSON export.
+Tasks: finger tapping, microphone recording (WAV), accelerometer/gyroscope capture, experimental camera optical-intensity/PPG and explicit local JSON export.
 
-Run `flutter pub get` and `flutter run`. Add Android `RECORD_AUDIO`, and iOS `NSMicrophoneUsageDescription` plus `NSCameraUsageDescription`. Camera permissions are handled through the camera plugin and OS prompt. Follow current plugin setup instructions.
+Run `flutter pub get` and `flutter run`. If Android/iOS platform folders are absent, generate them using `flutter create . --platforms=android,ios`. Add Android `CAMERA` and `RECORD_AUDIO` permissions plus iOS `NSCameraUsageDescription` and `NSMicrophoneUsageDescription`. Camera permissions are requested by the camera plugin/OS. Follow current plugin setup instructions.
 
-The camera PPG prototype samples average central image intensity and stores timestamps. iOS BGRA samples a green-channel proxy; Android YUV420 samples luma, not a calibrated green PPG channel. The Python PPG extractor resamples irregular camera frame timestamps. Benchmark every device/protocol against a reference pulse instrument before research interpretation. Camera PPG is sensitive to contact pressure, motion, ambient light, skin temperature and device processing. It is not ECG-equivalent HRV and not diagnostic.
+The camera PPG prototype samples average central image intensity and stores timestamps. iOS BGRA samples a green-channel proxy; Android YUV420 samples luma, not calibrated green PPG. The Python extractor resamples irregular timestamps. Benchmark each device/protocol against a reference pulse instrument before interpretation. PPG is sensitive to contact pressure, motion, ambient light, temperature and device processing; it is not ECG-equivalent HRV or diagnostic.
 
-No GPS, contacts or silent uploads. Human research requires ethics approval, consent and a secure handling plan.
+Convert a local session to a feature row from the repository root:
+```bash
+python scripts/session_to_features.py --session /path/to/neurosense_session.json \
+ --participant-id P001 --target control --track parkinsons \
+ --output data/processed/P001.csv
+``
+The WAV path is read from the session JSON. Concatenate participant rows only after applying the study's prespecified aggregation and label rules.
+
+No GPS, contacts or silent uploads. Human research requires ethics approval, informed consent and secure storage.
