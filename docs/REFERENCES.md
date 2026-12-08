@@ -1,0 +1,15 @@
+# Primary datasets and software references
+- MS mobile/wearable paper: https://www.nature.com/articles/s41746-024-01025-8
+- MS Zenodo dataset: https://zenodo.org/records/10497826
+- mPower public researcher portal: https://www.synapse.org/Synapse:syn4993293/datasets/
+- mPower study description: https://parkinsonmpower.org/study/help
+- mPower data terms / consent: https://parkinsonmpower.org/study/consent
+- mPower rerun code: https://github.com/Sage-Bionetworks/mPowerRerun
+- PDDB code: https://github.com/GuanLab/PDDB
+- DementiaBank access levels: https://talkbank.org/dementia/access.html
+- AphasiaBank: https://aphasia.talkbank.org/
+- Brain lesion MRI + MRS data paper: https://pmc.ncbi.nlm.nih.gov/articles/PMC11803204/
+- Brain lesion MRI + MRS Mendeley record v3: https://data.mendeley.com/datasets/v3gwhkyjsg/3
+- MRSDB: https://mrsdb.spectroscopy.org/
+- Osprey MRS processing: https://github.com/schorschinho/osprey
+- FID-A: https://github.com/CIC-methods/FID-A

@@ -1,36 +1,29 @@
 tracks:
-  parkinsons:
-    sources:
-      - name: mPower
-        url: https://www.synapse.org/Synapse:syn4993293
-        modalities: [voice, tapping, walking, questionnaires]
-        access: researcher_terms
-        label_caveat: verify_self_report_vs_clinician_confirmation
   multiple_sclerosis:
-    sources:
-      - name: mobile_wearable_ms
-        url: https://doi.org/10.5281/zenodo.10497826
-        modalities: [wearable_heart_rate, smartphone, self_report, clinical_metadata]
-        access: verify_live_record_license
+    primary_candidate: https://zenodo.org/records/10497826
+    modalities: [wearable_heart_rate, smartphone_app, health_records, self_report]
+    cohort: "74 MS participants; 30 healthy controls (verify downloaded data dictionary)"
+    download: "python scripts/fetch_zenodo.py --record 10497826 --list"
+  parkinsons:
+    primary_candidate: https://www.synapse.org/Synapse:syn4993293
+    modalities: [voice, tapping, gait, touchscreen, accelerometer, gyroscope]
+    access: qualified_researcher_synapse
+    code: [https://github.com/Sage-Bionetworks/mPowerRerun, https://github.com/GuanLab/PDDB]
   mci_dementia:
-    sources:
-      - name: DementiaBank_Pitt
-        url: https://talkbank.org/dementia/access/Repository
-        modalities: [speech, transcripts, cognitive_interview]
-        access: registration_and_data_use_agreement
+    primary_candidate: https://talkbank.org/dementia/access.html
+    modalities: [speech, transcript, cognitive_interview]
+    access: registration_or_controlled_researcher_access
   stroke_aphasia:
-    sources:
-      - name: AphasiaBank
-        url: https://aphasia.talkbank.org/
-        modalities: [speech, language_tasks]
-        access: verify_terms
+    primary_candidate: https://aphasia.talkbank.org/
+    modalities: [speech, language_tasks]
+    access: verify_current_talkbank_terms
   epilepsy:
-    status: exploratory_only
-    note: phone_imu_not_a_standalone_seizure_detector
+    status: exploratory_phone_signals_only
+    note: "Use a separately labelled EEG dataset for seizure model research; phone motion is not a seizure detector."
   brain_lesions_mrs:
     separate_extension: true
-    sources:
-      - name: brain_lesion_mri_mrs
-        url: https://data.mendeley.com/datasets/v3gwhkyjsg/3
-        modalities: [MRI, MRS, expert_diagnosis]
-        access: verify_version_license_and_patient_linkage
+    primary_candidate: https://data.mendeley.com/datasets/v3gwhkyjsg/3
+    data_paper: https://pmc.ncbi.nlm.nih.gov/articles/PMC11803204/
+    modalities: [MRI, MRS, expert_diagnosis]
+    acquisition: "1.5 T; verify sequence/TE/TR/voxel and available files from data paper/source"
+    access: verify_version_3_files_and_CC_BY_4_0_terms

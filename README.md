@@ -1,38 +1,35 @@
 # NeuroSense
 **A modular research platform for disease-specific neurological digital biomarkers, with a separately evaluated brain MRS/MRSI extension.**
 
-> Research software only. Not a medical device or diagnostic tool. Never use model outputs for diagnosis, triage, emergency detection, or treatment decisions.
+> Research software only. Not a medical device or diagnostic tool. Never use outputs for diagnosis, triage, emergency detection, or treatment decisions.
 
-## Scope: multiple neurological research tracks
-
-NeuroSense is not a universal brain-disease classifier. Each condition needs its own cohort, label provenance, endpoint, and validation.
+## Disease-specific research tracks
 
 | Track | Candidate signals | Research endpoint |
 |---|---|---|
-| Parkinson's disease | Voice, tapping, gait/IMU | Digital motor and speech phenotypes |
-| MCI / dementia | Speech, language, structured cognitive tasks | Cohort-specific cognitive/language phenotype |
-| Multiple sclerosis | Gait, balance, hand motor tasks, fatigue and wearable signals | Mobility / symptom burden |
-| Stroke / aphasia recovery | Speech/language, upper-limb task performance | Functional impairment or longitudinal recovery |
-| Epilepsy | Clinician-confirmed event diary; EEG in separate datasets | Event characterization; phone motion is exploratory only |
-| Brain lesions / tumours | MRS/MRSI metabolite profiles | Separate spectroscopy-based lesion classification |
+| Parkinson's disease | Voice, tapping, gait/IMU | Motor and speech digital phenotypes |
+| MCI / dementia | Speech, language and cognitive tasks | Cohort-specific cognitive/language phenotype |
+| Multiple sclerosis | Gait, balance, hand motor tasks, fatigue and wearable signals | Mobility/symptom burden |
+| Stroke / aphasia recovery | Speech/language and upper-limb task performance | Functional impairment / recovery |
+| Epilepsy | Clinician-confirmed event diary; EEG in separate cohorts | Event characterization; phone motion is exploratory only |
+| Brain lesions / tumours | MRS/MRSI | Separate spectroscopy-based lesion analysis |
 
-Phone sensors do not measure brain metabolites. MRS remains a separate analysis track. Cross-modal fusion is permitted only for matched participant-level smartphone + MRS data with compatible labels and protocol metadata.
+There is no universal phone-based brain-disease detector. Every track needs its own cohort, label provenance, endpoint and external validation. Phone sensors do not measure brain metabolites. MRS remains a separate module; cross-modal fusion is valid only with matched participant-level phone + MRS records and compatible labels.
 
-## Repository layout
+## Repository
 
-- `flutter_app/`: Flutter acquisition app prototype (voice, tapping, motion).
+- `flutter_app/`: Flutter acquisition prototype: voice, finger tapping, IMU and experimental camera-PPG.
 - `backend/`: FastAPI research API.
-- `neurosense/`: signal processing, dataset schema, training and MRS module.
-- `datasets/`: source manifest, acquisition notes and feature contract.
-- `experiments/`: pre-registered experiment plan and configs.
+- `neurosense/`: signal processing, schema, training and MRS QC.
+- `datasets/`: data sources, licences/access notes and schemas.
+- `scripts/`: explicit dataset download, archive inspection and tabular harmonisation helpers.
 - `dashboard/`: Streamlit results viewer.
-- `docs/`: protocol, paper outline, ethics, data dictionary and references.
-- `.github/workflows/`: CI tests.
+- `docs/`: research protocol, paper outline, ethics and results status.
+- `.github/workflows/`: Python and Flutter CI.
 
-## Quick start — Python
+## Python setup
 
-Python 3.10–3.12 recommended.
-
+Python 3.10–3.12:
 ```bash
 python -m venv .venv
 source .venv/bin/activate
@@ -40,45 +37,39 @@ pip install -e ".[dev,dashboard]"
 pytest
 ```
 
-Build a participant-level harmonised CSV using `datasets/FEATURE_SCHEMA.md`. Then:
-
-```bash
-neurosense validate --input /path/to/features.csv
-neurosense train --input /path/to/features.csv --target target --group participant_id --track parkinsons --output outputs/parkinsons
-streamlit run dashboard/app.py
-```
-
-The training pipeline uses participant-grouped holdout and GroupKFold cross-validation. It saves fitted baselines, metrics JSON, and diagnostic plots. No metrics are included until real, legally accessed data are analysed.
-
-## Flutter
-
-```bash
-cd flutter_app
-flutter pub get
-flutter run
-```
-
-Add microphone permissions to Android/iOS platform manifests; see `flutter_app/README.md`. The app saves locally and does not silently upload raw recordings. Device sampling rates differ.
-
 ## Dataset acquisition
 
-See `datasets/README.md` and `datasets/manifest.yaml`. Some sources require registration, data-use agreements, ethics approval or researcher credentials. Verify each record's latest licence, cohort, labels and permitted use. Never commit participant data, identifiable recordings, access tokens or consent documents.
+See `datasets/README.md`. Start by listing the official Zenodo record files:
+```bash
+python scripts/fetch_zenodo.py --record 10497826 --list
+```
+Download a chosen file only after reviewing its size and terms:
+```bash
+python scripts/fetch_zenodo.py --record 10497826 --filename Dataset.zip --output data/raw/ms --allow-large
+python scripts/inspect_archive.py data/raw/ms/Dataset.zip
+```
+The MS archive is about 3 GB. The script verifies the repository-provided checksum. mPower and DementiaBank have researcher/controlled-access requirements; see source guides. MRS dataset version 3 is described in the data paper, but the current Mendeley version's file listing should be verified before assuming a file is downloadable.
 
-## Research integrity
+**Never commit raw participant files, audio, clinical metadata, access tokens or consent forms.** Git LFS is not a substitute for data-use permissions.
 
-- Split by participant before feature selection, scaling, imputation or tuning.
-- Keep external sites/cohorts untouched until final evaluation.
-- Do not conflate self-reported and clinician-confirmed labels.
-- Do not treat absent modalities as zero.
-- Do not fuse unrelated MRS and smartphone cohorts.
-- Report balanced accuracy, macro-F1, sensitivity, specificity, AUROC/AUPRC, calibration and confidence intervals, not accuracy alone.
-- Report subgroup performance and device/site shift where sample sizes permit.
-- No fabricated results. Software unit tests are not clinical validation.
+## Harmonise and train
+
+One row per participant/defined analysis window; see `datasets/FEATURE_SCHEMA.md`.
+```bash
+python scripts/map_features.py --input path/to/source.csv --output data/processed/features.csv \
+  --participant-col subject_id --target-col diagnosis --track multiple_sclerosis \
+  --features feature_a,feature_b,feature_c
+neurosense validate --input data/processed/features.csv
+neurosense train --input data/processed/features.csv --target target --group participant_id \
+  --track multiple_sclerosis --output outputs/multiple_sclerosis
+streamlit run dashboard/app.py
+```
+Training uses participant-grouped, stratified holdout and grouped CV, four baselines, confidence intervals, calibration/ROC/PR plots and permutation importance. No medical metrics are included until a real, legally accessed cohort has been analysed.
 
 ## MRS extension
 
-The MRS module accepts metabolite/QC tables exported from specialist processing. Use validated tools such as Osprey or FID-A for raw spectroscopy processing and record sequence, TE/TR, field strength, voxel, vendor, linewidth, SNR and fitting uncertainty/CRLB. NeuroSense does not replace clinical spectral fitting or radiology review.
+Use specialist spectroscopy software (e.g. Osprey/FID-A) for raw MRS processing and fitting. NeuroSense imports metabolite + QC tables and filters using **study-configured** thresholds. Record field strength, vendor, sequence, TE/TR, voxel, linewidth, SNR, fitting-software version and CRLB/uncertainty. Do not treat different acquisition protocols as interchangeable.
 
-## Ethics and safety
+## Ethics and reproducibility
 
-Prospective collection requires institutional ethics approval, informed consent, clinician-defined endpoints, withdrawal/deletion procedures and secure storage. No clinical decision support is provided.
+Split by participant before preprocessing, feature selection, scaling or tuning. Do not fuse unrelated cohorts or zero-fill absent modalities. Report cohort flow, missingness, balanced accuracy, macro-F1, sensitivity, specificity, AUROC/AUPRC, calibration, participant-bootstrap CIs, subgroup and external-site performance. Distinguish self-report from clinician-confirmed labels. Prospective collection requires ethics approval, consent, withdrawal/deletion process, secure storage and safe task protocols.

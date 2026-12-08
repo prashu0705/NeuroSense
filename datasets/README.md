@@ -1,48 +1,50 @@
-# Dataset acquisition guide
+# Dataset acquisition and source register
 
-Use data only under the current owner's access, licence and data-use terms. This repository does not bypass access controls. Never commit raw recordings, raw participant data, consent forms, access tokens or private metadata.
+Dataset discovery is not the same as permission to reuse. Check the live source record, data descriptor, licence, consent scope, access criteria and publication rules before download. Data remain local and are not committed to Git.
 
-## Smartphone / digital biomarker cohorts
-
-### Parkinson's — mPower
-- Portal: https://www.synapse.org/Synapse:syn4993293
-- Smartphone tasks include tapping, phonation/voice and walking; review study-specific schema and label provenance.
-- Reproduction code: https://github.com/Sage-Bionetworks/mPowerRerun
-- Related PD research code: https://github.com/GuanLab/PDDB
-- Access may require Synapse account validation and researcher/data-use terms. Check which labels are self-report versus clinically confirmed.
-
-### Multiple sclerosis — mobile/wearable dataset
+## 1. Multiple sclerosis — most immediately accessible digital cohort
+**Modeling Multiple Sclerosis using Mobile and Wearable Sensor Data**
+- Official record: https://zenodo.org/records/10497826
 - DOI: https://doi.org/10.5281/zenodo.10497826
-- Dataset description reports a small cohort (74 MS participants and 30 controls) with wearable heart-rate, smartphone-derived, health-record and self-reported information.
-- Verify the live Zenodo record, exact files, version, licence and permitted use before download. Small cohort: use conservative models and participant-level validation.
+- 2024 dataset; 74 people with MS and 30 healthy controls.
+- Modalities include arm-worn heart-rate measurements, smartphone app data (e.g. phone locks), hospital health-record fields and self-reported validated questionnaires.
+- Archive is approximately 3 GB. Use `scripts/fetch_zenodo.py` to list and download selected files; checksum verification is included.
+- It is a small feasibility cohort. Avoid high-capacity models and claims of broad generalisability.
 
-### MCI / dementia — DementiaBank
-- Access: https://talkbank.org/dementia/access/Repository
-- Researcher registration and data-use agreement apply. Verify corpus-specific labels, language, task, recording protocol and allowed redistribution.
-- Age, education, language and interview protocol may confound speech classification.
+## 2. Parkinson's — mPower
+- Synapse study portal: https://www.synapse.org/Synapse:syn4993293
+- mPower public researcher portal: https://www.synapse.org/Synapse:syn4993293/datasets/
+- Device/task metadata include touchscreen, accelerometer, microphone, gyroscope and magnetometer; assessments include phonation, gait, motor coordination and cognition.
+- Requires qualified researcher access, a validated Synapse account, data-use statement and terms. Do not scrape or bypass access.
+- Reproduction code: https://github.com/Sage-Bionetworks/mPowerRerun
+- Related code: https://github.com/GuanLab/PDDB
+- Read label provenance carefully; reported outcomes and clinical assessments are not interchangeable.
 
-### Stroke / aphasia — AphasiaBank
-- Access: https://aphasia.talkbank.org/
-- Check registration and data terms. Appropriate for aphasia/language-function research, not a general stroke diagnostic dataset.
-- Define a functional endpoint, not an undifferentiated "stroke detection" label.
+## 3. MCI / dementia — DementiaBank
+- Access tiers: https://talkbank.org/dementia/access.html
+- The corpus has open, registration-required and controlled-access resources. Most participant data require registered established researcher status and a request/data-use agreement.
+- Speech, transcripts and structured interview tasks can support language/cognition research.
+- Language, education, age, interview task and microphone conditions are confounders.
 
-### Epilepsy
-Phone motion alone is not a reliable general seizure detector. Use event diaries as exploratory patient-reported context and/or established EEG datasets with proper diagnosis labels; keep EEG research distinct from smartphone sensing.
+## 4. Stroke / aphasia — AphasiaBank
+- https://aphasia.talkbank.org/
+- Check current registration and reuse conditions. Suitable for aphasia/language function research, not undifferentiated stroke diagnosis.
+- Define a specific endpoint such as language impairment score or task performance.
 
-## Separate brain MRS / MRSI cohort
-- Brain lesion MRI + associated MRS dataset: https://data.mendeley.com/datasets/v3gwhkyjsg/3
+## 5. Brain lesions / tumours — separate MRS/MRSI cohort
+**Brain lesion MRI and co-related MRS Spectroscopy Dataset**
+- Current version 3 page: https://data.mendeley.com/datasets/v3gwhkyjsg/3
+- DOI: https://doi.org/10.17632/v3gwhkyjsg.3
+- Data paper: https://pmc.ncbi.nlm.nih.gov/articles/PMC11803204/
+- Data paper describes MRI, MRS and expert diagnosis; acquisition at 1.5 T at Al-Andalus Oncology Centre. Version 3's live files must be inspected before assuming downloadable archive availability.
+- Mendeley version 3 metadata page lists CC BY 4.0; confirm the exact file/version licence and patient-level linkage before reuse.
 - MRSDB catalogue: https://mrsdb.spectroscopy.org/
-- Osprey processing: https://github.com/schorschinho/osprey
-- FID-A processing: https://github.com/CIC-methods/FID-A
+- Osprey: https://github.com/schorschinho/osprey
+- FID-A: https://github.com/CIC-methods/FID-A
+- Do not use the dataset as a general neurodegeneration cohort; its described scope is brain lesions.
 
-Verify dataset version, licence, participant-level linking, diagnostic labels, sequence and QC fields. Raw spectroscopy should be processed with validated specialist software. Record vendor, field strength, sequence, TE/TR, voxel, fitting-software version, linewidth, SNR and CRLB/uncertainty.
+## 6. Epilepsy
+Ordinary phone motion/PPG cannot diagnose seizures. For epilepsy model development, use labelled EEG cohorts with appropriate permissions and clinician-confirmed event labels; treat phone event diaries as exploratory patient-reported context only.
 
-## Acquisition checklist
-1. Read data descriptor and original paper.
-2. Verify licence, consent scope, permitted uses and publication conditions.
-3. Secure ethics approval for new human data collection.
-4. Create a data dictionary and label-provenance table.
-5. Hash source files and record version/date.
-6. Define participant-level splits before preprocessing/tuning.
-7. Document missingness; never encode absent modality as zero.
-8. Keep raw files outside Git.
+## Required intake record
+For every dataset version, save: source URL/DOI, date accessed, licence/terms, source paper, cohort size, participant count, endpoint, label provenance, modality availability, file checksums, site/device details, inclusion/exclusion criteria and missingness. Do not place raw files in this repository.
