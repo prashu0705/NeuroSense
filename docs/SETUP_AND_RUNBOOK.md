@@ -7,16 +7,17 @@ source .venv/bin/activate
 pip install -e ".[dev,dashboard]"
 pytest
 ```
-For Flutter, install Flutter stable and platform tooling, then `cd flutter_app && flutter pub get && flutter run`. If missing, create iOS/Android folders with `flutter create . --platforms=android,ios`. Add microphone/camera permission descriptions. Never collect prospective human data without ethics approval and informed consent.
+For Flutter, install Flutter stable and platform tooling, then `cd flutter_app && flutter pub get && flutter run`. If platform folders are absent, create them with `flutter create . --platforms=android,ios`. Add microphone/camera permissions. Human collection requires ethics approval and informed consent.
 
 ## B. Smartphone session collection and feature extraction
-Run the Flutter acquisition app; export one session JSON. It records tapping and motion timestamps, voice WAV path and optional camera-PPG sample series. Use a pseudonymous study participant code and a label from the approved study design:
+Run the Flutter app. Export one main session JSON (tapping, motion and WAV recording) and, when used, one camera-PPG JSON from the experimental PPG page. Supply a pseudonymous study code and an approved label:
 ```bash
-python scripts/session_to_features.py --session /path/to/session.json \
+python scripts/session_to_features.py --session /path/to/main_session.json \
+ --ppg-session /path/to/ppg_session.json \
  --participant-id P001 --target case --track parkinsons \
  --output data/processed/P001.csv
 ```
-Repeat for each approved participant, combine one participant-level row per analysis window, and document how multiple sessions were aggregated. Do not infer labels from sensor traces or file names.
+Omit `--ppg-session` when no PPG task was collected. The WAV path is read from the main session JSON. Repeat per participant, then combine participant-level rows only after a prespecified session aggregation and label rule. Never infer labels from sensor traces or file names.
 
 ## C. MS mobile/wearable cohort (Zenodo)
 ```bash
@@ -36,13 +37,13 @@ Complete Synapse qualification/terms; select an approved file ID; set `SYNAPSE_A
 ```bash
 python scripts/synapse_download.py --synapse-id synXXXXXXXX --output data/raw/mpower
 ```
-Use official mPower data dictionary. Keep self-reported and clinical labels distinct.
+Use the official mPower data dictionary. Keep self-reported and clinical labels distinct.
 
 ## E. DementiaBank / AphasiaBank / ADNI / EEG
 DementiaBank: https://talkbank.org/dementia/access.html (most participant data controlled access). AphasiaBank: https://aphasia.talkbank.org/ (follow TalkBank terms). ADNI: https://adni.loni.usc.edu/data-samples/access-data/ (application/data-use). CHB-MIT EEG: https://physionet.org/content/chbmit/1.0.0/ (current credentialing/terms). Do not bypass controlled portals.
 
 ## F. Independent MRS extension
-Check the current Mendeley dataset version and verify downloadable files; read https://pmc.ncbi.nlm.nih.gov/articles/PMC11803204/. Process spectra with specialist software (Osprey/FID-A), export metabolites and QC fields, and retain sequence/TE/TR/field strength/vendor/voxel/fitting version/linewidth/SNR/CRLB:
+Check current Mendeley version and verify downloadable files; read https://pmc.ncbi.nlm.nih.gov/articles/PMC11803204/. Process spectra with specialist software (Osprey/FID-A), export metabolites and QC fields, and retain sequence/TE/TR/field strength/vendor/voxel/fitting version/linewidth/SNR/CRLB:
 ```bash
 python scripts/validate_mrs_table.py --input data/raw/mrs/metabolites.csv \
  --output data/processed/mrs_qc.csv --max-crlb 20 --min-snr 5 --max-linewidth 10
@@ -58,4 +59,4 @@ neurosense train --input data/processed/ms.csv --target target --group participa
  --track multiple_sclerosis --output outputs/multiple_sclerosis
 streamlit run dashboard/app.py
 ```
-Keep external sites untouched. Use matched-subject late fusion only. Report cohort flow, class balance, missingness, metrics, confidence intervals, plots, subgroup results and external-validation status. CI success is software validation only, not clinical validation.
+Keep external sites untouched. Use matched-subject late fusion only. Report cohort flow, class balance, missingness, metrics, confidence intervals, plots, subgroup results and external-validation status. CI success is software validation only.
