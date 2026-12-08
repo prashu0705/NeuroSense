@@ -1,11 +1,10 @@
-# Ethics, privacy and safe research use
-
-- Use only datasets whose access terms, licence and consent scope permit the planned research.
-- Never commit human-subject raw data, voice recordings, exact dates, direct identifiers, access tokens or consent records.
-- For new collection, obtain institutional ethics approval and informed consent before capture.
-- Explain exactly what microphone, camera and motion signals are collected, why, storage location, sharing and deletion procedure.
-- Default to local processing; upload only through an approved encrypted institutional process.
-- Avoid GPS, contacts, advertising IDs and unrelated device identifiers.
-- Provide withdrawal and deletion mechanisms where applicable.
-- Avoid unsupervised walking/balance tasks that could cause falls.
-- The application is a research acquisition aid, not a diagnostic device. It must not return a diagnosis, triage advice or emergency alert.
+# Ethics and privacy
+- Use datasets only under their licences, consent scope and data-use conditions.
+- Never commit raw patient data, direct identifiers, recordings, exact dates, access tokens or consent documents.
+- Obtain institutional ethics approval and informed consent before prospective data collection.
+- Explain microphone, camera and motion capture to participants; specify retention, storage, sharing and deletion.
+- Process locally by default; transfer only via approved encrypted institutional systems.
+- Do not collect GPS, contacts, advertising IDs or unrelated device identifiers.
+- Provide withdrawal and deletion procedures where applicable.
+- Use safe supervised settings for walking/balance tasks.
+- The app is a research collection tool, not a diagnostic, triage or emergency alert system.

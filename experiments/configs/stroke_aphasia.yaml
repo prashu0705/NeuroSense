@@ -1,0 +1,4 @@
+track: stroke_aphasia
+primary_endpoint: language_function_score_or_aphasia_label
+candidate_modalities: [speech, language_tasks]
+notes: "Aphasia cohort is not an all-stroke detection cohort."

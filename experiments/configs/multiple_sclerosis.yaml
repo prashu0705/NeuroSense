@@ -1,0 +1,4 @@
+track: multiple_sclerosis
+primary_endpoint: cohort_label_or_prespecified_symptom_score
+candidate_modalities: [wearable_heart_rate, smartphone_app, self_report]
+notes: "Small cohort. Verify variable dictionary and label source; use conservative models."

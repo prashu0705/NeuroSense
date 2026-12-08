@@ -1,0 +1,4 @@
+track: parkinsons
+primary_endpoint: diagnosis_label
+candidate_modalities: [voice, tapping, gait_imu]
+notes: "Verify mPower cohort labels; self-report is not clinician-confirmed diagnosis."

@@ -1,0 +1,9 @@
+track: brain_lesions_mrs
+primary_endpoint: expert_lesion_label
+modalities: [MRS, optional_paired_MRI]
+separate_extension: true
+qc:
+  max_crlb_percent: 20
+  min_snr: 5
+  max_linewidth_hz: 10
+notes: "QC thresholds are starting configuration only; prespecify and justify per sequence/software."

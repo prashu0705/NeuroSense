@@ -1,0 +1,5 @@
+track: mci_dementia
+primary_endpoint: corpus_specific_label
+candidate_modalities: [speech, transcripts, cognitive_interview]
+confounders: [language, education, age, recording_protocol]
+notes: "DementiaBank access tiers and controlled-use conditions apply."
