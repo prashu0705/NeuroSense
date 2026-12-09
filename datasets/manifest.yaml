@@ -62,3 +62,14 @@ tracks:
     source: https://data.mendeley.com/datasets/v3gwhkyjsg/3
     status: unavailable_files_not_verified
     caveat: do_not_create_a_patient_classifier_from_metadata_only
+
+  multiple_sclerosis_barka_fatigue:
+    source: https://zenodo.org/records/17485784
+    doi: 10.5281/zenodo.17485784
+    files: [BarKA_MS_basic_clinical_data_anonymized.csv, BarKA_MS_Fitbit_data_anonymized.csv]
+    modalities: [fitbit_steps, heart_rate, sleep_stage]
+    clinical_targets: [EDSS, FSMC_Total_Week4_Clinic, FSMC_Total_Week8_Home]
+    licence: CC_BY_4_0
+    access: open_zenodo
+    analysis: participant_grouped_fatigue_score_regression
+    caveat: MS_only_cohort_not_MS_vs_healthy_diagnosis

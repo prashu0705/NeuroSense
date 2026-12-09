@@ -11,3 +11,6 @@ Real experiments already run:
 - MRS: pooled meta-analysis reference data, not patient spectra.
 
 GitHub Actions downloads public ALAMEDA files, verifies checksums, executes experiments and stores reports/models/plots as 30-day artifacts. Software tests and workflow success are not clinical validation.
+
+
+BarKA-MS: Open Fitbit and clinical dataset integrated into the automated workflow (Zenodo 17485784). Participant-grouped fatigue-regression experiment added; results are pending execution. This is an MS-only fatigue-monitoring task, not diagnosis.

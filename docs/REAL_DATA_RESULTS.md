@@ -47,3 +47,8 @@ Included source tables are pooled literature meta-analysis values (Gudmundson et
 mPower, DementiaBank, AphasiaBank, ADNI and ONDRI/Brain-CODE require researcher registration, application or governance approval. Do not use personal credentials or bypass these gates. NeuroMRI/BrainDx-10 (2026) is an open CC BY 4.0 25,963-image collection, but class/source confounding, source labels, augmented samples and no patient identifiers make patient-level evaluation impossible from the release alone. It has not been used for performance claims.
 
 All repeated recordings were held together by participant for the relevant split. GitHub Actions downloads public ALAMEDA sources, verifies their checksums and publishes artifacts (30-day retention). CI success is not clinical validation.
+
+
+## Additional real MS wearable cohort — BarKA-MS
+
+Source record: https://zenodo.org/records/17485784 (CC BY 4.0). The workflow downloads the 196 MB minute-level Fitbit table and a clinical outcomes table containing participant-matched EDSS and FSMC fatigue scores at weeks 0, 4 and 8. It aggregates data by participant and phase, then uses grouped CV so the same participant's rehabilitation and home periods cannot cross folds. The intended endpoints are week-4 fatigue from Rehabilitation-phase signals and week-8 fatigue from Home-phase signals. The workflow result artifact will contain metrics, plots and hashed out-of-fold predictions; raw minute-level data are not included. This is fatigue monitoring research in an MS-only cohort, not MS diagnosis. Results are pending the new workflow run and will be added here only after execution.
