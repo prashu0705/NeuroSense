@@ -1,40 +1,60 @@
 tracks:
-  multiple_sclerosis:
-    primary_candidate: https://zenodo.org/records/10497826
-    doi: 10.5281/zenodo.10497826
-    modalities: [wearable_heart_rate, smartphone_app, health_records, self_report]
-    cohort_reported: "74 MS participants and 30 controls"
-    access: open_record_check_live_license_and_data_dictionary
-    download_command: "python scripts/fetch_zenodo.py --record 10497826 --list"
-  parkinsons:
-    primary_candidate: https://www.synapse.org/Synapse:syn4993293/datasets/
-    modalities: [voice, tapping, gait, touchscreen, accelerometer, gyroscope]
-    access: qualified_researcher_synapse
-    download_helper: scripts/synapse_download.py
-    code: [https://github.com/Sage-Bionetworks/mPowerRerun, https://github.com/GuanLab/PDDB]
+  parkinsons_voice_classification:
+    source: https://archive.ics.uci.edu/dataset/174/parkinsons
+    doi: https://doi.org/10.24432/C5ZS3N
+    local_file: data/public/uci_parkinsons_classification.csv
+    modality: voice_features
+    cohort: "195 recordings; 31 people; 23 PD and 8 healthy"
+    endpoint: status
+    validation: stratified_group_split_by_subject
+    licence: CC_BY_4_0
+  parkinsons_progression:
+    source: https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring
+    local_file: data/public/uci_parkinsons_telemonitoring.csv
+    modality: repeated_home_voice_features
+    cohort: "5,875 recordings; 42 early-stage PD participants"
+    endpoints: [motor_UPDRS, total_UPDRS]
+    validation: group_holdout_by_subject
+    licence: CC_BY_4_0
+    caveat: all_subjects_have_PD_this_is_regression_not_diagnosis
+  multiple_sclerosis_belt:
+    source: https://zenodo.org/records/10782633
+    doi: 10.5281/zenodo.10782633
+    files: [B4_MS_Jan_2024_cleaned.csv, B6_MS_Jan_2024_cleaned.csv]
+    modalities: [accelerometer, gyroscope]
+    sample_rate_hz: 100
+    sample_count: 17135
+    licence: CC_BY_4_0
+    access: open_zenodo_record
+    usage: exploratory_movement_characterization_only
+    caveat: no_healthy_control_or_clinical_severity_labels_included
+  mrs_meta_analysis:
+    source: https://github.com/agudmundson/mrs-database
+    publication: https://doi.org/10.1016/j.ab.2023.115227
+    local_files:
+      - data/public/mrs_clinical_concentration_meta.csv
+      - data/public/mrs_healthy_concentration_meta.csv
+    modality: study_level_pooled_1H_MRS_metabolite_estimates
+    usage: descriptive_reference_analysis_only
+    caveat: not_individual_spectra_or_patient_level_rows
+  brain_lesions_mrs_raw:
+    source: https://data.mendeley.com/datasets/v3gwhkyjsg/3
+    status: unavailable_as_of_2026_12_09
+    caveat: version_3_metadata_only_no_files_available
   mci_dementia:
-    primary_candidate: https://talkbank.org/dementia/access.html
-    modalities: [speech, transcripts, cognitive_interview]
+    source: https://talkbank.org/dementia/access.html
+    modality: speech_and_transcripts
     access: registration_or_controlled_researcher_access
   stroke_aphasia:
-    primary_candidate: https://aphasia.talkbank.org/
-    modalities: [speech, language_tasks]
+    source: https://aphasia.talkbank.org/
+    modality: speech_and_language_tasks
     access: verify_current_talkbank_terms
   epilepsy_eeg:
-    primary_candidate: https://physionet.org/content/chbmit/1.0.0/
-    modalities: [scalp_eeg, seizure_annotations]
-    access: verify_physionet_credentialing_terms
-    note: phone_motion_is_not_a_seizure_detector
+    source: https://physionet.org/content/chbmit/1.0.0/
+    modality: scalp_EEG
+    access: open_licensed_but_42_6GB_total
+    note: subset_and_subject_wise_validation_required
   alzheimers_mci_imaging:
-    primary_candidate: https://adni.loni.usc.edu/data-samples/access-data/
-    modalities: [brain_imaging, clinical_assessment]
+    source: https://adni.loni.usc.edu/data-samples/access-data/
+    modality: brain_imaging_and_clinical_assessment
     access: application_and_data_use_agreement
-    note: not_a_smartphone_cohort
-  brain_lesions_mrs:
-    separate_extension: true
-    primary_candidate: https://data.mendeley.com/datasets/v3gwhkyjsg/3
-    doi: 10.17632/v3gwhkyjsg.3
-    data_paper: https://pmc.ncbi.nlm.nih.gov/articles/PMC11803204/
-    modalities: [MRI, MRS, expert_diagnosis]
-    access: verify_version_3_downloadable_files_and_license
-    note: "Data paper describes acquisition at 1.5 T; inspect source protocol and files"

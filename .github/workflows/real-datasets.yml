@@ -1,0 +1,82 @@
+name: NeuroSense Real Dataset Experiments
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/public/**"
+      - "scripts/**"
+      - "neurosense/**"
+      - "pyproject.toml"
+      - ".github/workflows/real-datasets.yml"
+  workflow_dispatch:
+jobs:
+  uci-parkinsons-and-mrs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -e ".[dev,dashboard]"
+      - name: Unit tests
+        run: pytest
+      - name: Train on real UCI voice datasets
+        run: python scripts/train_uci_parkinsons.py --data-dir data/public --output outputs/uci_parkinsons
+      - name: Analyze published MRS meta-analysis tables
+        run: |
+          python scripts/analyze_mrs_meta.py \
+            --clinical data/public/mrs_clinical_concentration_meta.csv \
+            --healthy data/public/mrs_healthy_concentration_meta.csv \
+            --output outputs/mrs_meta
+      - name: Add experiment summary to workflow
+        run: |
+          cat outputs/uci_parkinsons/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          d=json.load(open("outputs/mrs_meta/mrs_meta_overview.json"))
+          print("\n## MRS meta-analysis data inventory")
+          print(f"- Clinical summary rows: {d['clinical_rows']}")
+          print(f"- Healthy summary rows: {d['healthy_rows']}")
+          print(f"- Clinical groups: {', '.join(d['clinical_groups'])}")
+          print("- These are pooled study-level estimates, not individual patient spectra.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neurosense-uci-parkinsons-and-mrs-results
+          path: outputs/
+          if-no-files-found: error
+          retention-days: 30
+
+  alameda-ms-open-sensors:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install data processing dependencies
+        run: pip install numpy pandas
+      - name: List the official Zenodo record assets
+        run: python scripts/fetch_zenodo.py --record 10782633 --list
+      - name: Download B4 and B6 sensor CSVs with checksum verification
+        run: |
+          python scripts/fetch_zenodo.py --record 10782633 --filename B4_MS_Jan_2024_cleaned.csv --output data/raw/alameda
+          python scripts/fetch_zenodo.py --record 10782633 --filename B6_MS_Jan_2024_cleaned.csv --output data/raw/alameda
+      - name: Inspect and summarize actual MS sensor traces
+        run: |
+          python scripts/process_alameda_ms.py \
+            --input data/raw/alameda/B4_MS_Jan_2024_cleaned.csv data/raw/alameda/B6_MS_Jan_2024_cleaned.csv \
+            --output outputs/alameda_ms
+          cat outputs/alameda_ms/dataset_summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neurosense-alameda-ms-real-sensor-data-summary
+          path: outputs/alameda_ms/
+          if-no-files-found: error
+          retention-days: 30
