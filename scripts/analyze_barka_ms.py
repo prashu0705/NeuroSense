@@ -38,8 +38,18 @@ CLINICAL_TARGETS=[
 def sha_id(value):
     return hashlib.sha256(str(value).encode()).hexdigest()[:12]
 
+def read_source_csv(path):
+    # Zenodo's BarKA exports use semicolon delimiters; inspect the real header rather
+    # than relying on pandas' comma default.
+    with open(path,"r",encoding="utf-8-sig",errors="replace") as stream:
+        header=stream.readline()
+    delimiter=max([",",";","\\t"],key=header.count)
+    frame=pd.read_csv(path,sep=delimiter,low_memory=False)
+    frame.columns=[str(c).strip() for c in frame.columns]
+    return frame
+
 def aggregate_fitbit(path):
-    df=pd.read_csv(path)
+    df=read_source_csv(path)
     required={"fakeID","fakeTime","WeekDay","Steps","HeartRate","SleepStage","Phase"}
     if not required.issubset(df.columns):
         raise ValueError(f"Fitbit table missing columns: {sorted(required-set(df.columns))}")
@@ -75,7 +85,7 @@ def aggregate_fitbit(path):
     return pd.DataFrame(rows),df
 
 def load_clinical(path):
-    clinical=pd.read_csv(path)
+    clinical=read_source_csv(path)
     if "fakeID" not in clinical: raise ValueError(f"Unexpected clinical table columns: {clinical.columns.tolist()}")
     clinical["fakeID"]=clinical.fakeID.astype(str).str.strip()
     return clinical
