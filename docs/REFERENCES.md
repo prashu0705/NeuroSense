@@ -1,16 +1,15 @@
-# Primary datasets and software
-- MS mobile/wearable paper: https://www.nature.com/articles/s41746-024-01025-8
-- MS Zenodo dataset: https://zenodo.org/records/10497826
-- mPower portal: https://www.synapse.org/Synapse:syn4993293/datasets/
-- mPower study terms: https://parkinsonmpower.org/study/consent
-- mPower rerun: https://github.com/Sage-Bionetworks/mPowerRerun
-- PDDB code: https://github.com/GuanLab/PDDB
-- DementiaBank data access: https://talkbank.org/dementia/access.html
-- AphasiaBank: https://aphasia.talkbank.org/
-- CHB-MIT EEG: https://physionet.org/content/chbmit/1.0.0/
-- ADNI data access: https://adni.loni.usc.edu/data-samples/access-data/
-- Brain lesion MRI/MRS data paper: https://pmc.ncbi.nlm.nih.gov/articles/PMC11803204/
-- Mendeley brain lesion MRS v3: https://data.mendeley.com/datasets/v3gwhkyjsg/3
-- MRSDB: https://mrsdb.spectroscopy.org/
-- Osprey: https://github.com/schorschinho/osprey
+# Primary data and software citations
+- UCI Parkinson voice dataset 174: https://archive.ics.uci.edu/dataset/174/parkinsons; Little et al., IEEE TBME (2009), CC BY 4.0.
+- UCI Parkinson telemonitoring dataset 189: https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring; Tsanas et al., IEEE TBME (2010), CC BY 4.0.
+- Brain MRS meta-analysis: Gudmundson et al. (2023), https://doi.org/10.1016/j.ab.2023.115227.
+- ALAMEDA PD dyskinesia: https://zenodo.org/records/10724649
+- ALAMEDA PD tremor: https://zenodo.org/records/10782573
+- ALAMEDA MS Smart Belt: https://zenodo.org/records/10782633
+- ALAMEDA insoles/annotations: https://zenodo.org/records/10724684
+- ALAMEDA stroke rehabilitation: https://zenodo.org/records/10785265
+- BarKA-MS Fitbit/fatigue: https://zenodo.org/records/17485784
+- Floodlight Open MS: Midaglia et al. (2024), https://www.nature.com/articles/s41598-024-60013-2
+- ONDRI multi-disease cohort: Sunderland et al. (2022), https://doi.org/10.1002/alz.12632
+- NeuroMRI / BrainDx-10 (2026): https://doi.org/10.17632/pkmft4d27w.1
+- Osprey MRS processing: https://github.com/schorschinho/osprey
 - FID-A: https://github.com/CIC-methods/FID-A

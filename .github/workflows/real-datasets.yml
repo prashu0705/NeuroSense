@@ -164,7 +164,8 @@ jobs:
           print("\n## Stroke clinical linkage (exploratory)")
           print(f"- Sensor patients matched to clinical scores: {cl['matched_clinical_subjects']}; tests={cl['correlation_tests']}; small-sample associations are exploratory only.")
           print("\n## MS insole strict linkage")
-          print(f"- 6MWT JSON files: {ms['ms_6mwt_insole_files']}; strict timestamp-linked EDSS records: {ms['strict_matches_with_edss_within_120s']}. No model trained.")
+          matched=ms.get("strict_matches_with_EDSS_within_120s", ms.get("strict_matches_with_edss_within_120s", 0))
+          print(f"- 6MWT JSON files: {ms.get('ms_6mwt_insole_files', 0)}; strict timestamp-linked EDSS records: {matched}. No model trained.")
           PY
       - uses: actions/upload-artifact@v4
         with:

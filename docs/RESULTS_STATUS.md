@@ -1,13 +1,13 @@
-# Real data status
+# Results status
+This file is a quick pointer. Full data provenance, participant-aware validation and metric tables are in docs/REAL_DATA_RESULTS.md.
 
-## Integrated source data
-- UCI Parkinson's classification: real source CSV included; 195 recordings / 31 subjects.
-- UCI Parkinson's telemonitoring: real source CSV included; 5,875 recordings / 42 subjects.
-- MRS clinical and healthy pooled meta-analysis tables included; group-level literature summaries, not patient spectra.
-- ALAMEDA MS Smart Belt files are downloaded in the dataset workflow at runtime; the files contain wearable time-series data without healthy-control or clinical severity labels.
+Real experiments already run:
+- UCI PD voice: subject-level nested CV AUC 0.839, balanced accuracy 0.625, sensitivity 0.875, specificity 0.375.
+- UCI PD telemonitoring: UPDRS regression below mean baseline (negative R²).
+- ALAMEDA PD symptom targets: mostly near chance, 11 subjects only.
+- ALAMEDA stroke rehab task recognition: BAcc 0.235, macro-F1 0.230; 11 people, 14 tasks.
+- Stroke sensor-to-clinical correlation analysis: 11 people and 282 comparisons; none survives BH correction.
+- ALAMEDA MS Smart Belt: real sensor traces but no diagnosis/severity labels; 4 time-linked insole/EDSS records, not enough to train.
+- MRS: pooled meta-analysis reference data, not patient spectra.
 
-## Results
-The GitHub Actions workflow `NeuroSense Real Dataset Experiments` runs subject-held-out UCI classification/regression, MRS descriptive plots and ALAMEDA sensor-window summaries. The workflow artifact stores metrics, plots, model checkpoints and processed features. Results are produced only by that execution, not pre-populated or fabricated.
-
-## Limits
-No current public, downloadable, labelled, patient-level brain MRS tumour dataset was verified. Mendeley v3 of the previously cited lesion-MRS dataset is metadata-only. The included meta-analysis offers published pooled metabolite reference estimates, which cannot support individual patient diagnosis classification.
+GitHub Actions downloads public ALAMEDA files, verifies checksums, executes experiments and stores reports/models/plots as 30-day artifacts. Software tests and workflow success are not clinical validation.
