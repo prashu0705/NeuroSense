@@ -87,6 +87,37 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  barka-ms-wearable-fatigue:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install analysis dependencies
+        run: pip install numpy pandas scipy scikit-learn matplotlib joblib
+      - name: List BarKA-MS Zenodo files
+        run: python scripts/fetch_zenodo.py --record 17485784 --list
+      - name: Download anonymized Fitbit and clinical outcome tables
+        run: |
+          python scripts/fetch_zenodo.py --record 17485784 --filename BarKA_MS_basic_clinical_data_anonymized.csv --output data/raw/barka_ms
+          python scripts/fetch_zenodo.py --record 17485784 --filename BarKA_MS_Fitbit_data_anonymized.csv --output data/raw/barka_ms --allow-large
+      - name: Run participant-grouped fatigue analysis
+        run: |
+          python scripts/analyze_barka_ms.py \
+            --fitbit data/raw/barka_ms/BarKA_MS_Fitbit_data_anonymized.csv \
+            --clinical data/raw/barka_ms/BarKA_MS_basic_clinical_data_anonymized.csv \
+            --output outputs/barka_ms
+          cat outputs/barka_ms/summary.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neurosense-barka-ms-real-wearable-fatigue-results
+          path: outputs/barka_ms/
+          if-no-files-found: error
+          retention-days: 30
+
   alameda-multidisease-labelled-data:
     runs-on: ubuntu-latest
     permissions:
