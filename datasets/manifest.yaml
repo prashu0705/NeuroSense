@@ -1,60 +1,64 @@
 tracks:
   parkinsons_voice_classification:
     source: https://archive.ics.uci.edu/dataset/174/parkinsons
-    doi: https://doi.org/10.24432/C5ZS3N
+    doi: 10.24432/C5ZS3N
     local_file: data/public/uci_parkinsons_classification.csv
     modality: voice_features
-    cohort: "195 recordings; 31 people; 23 PD and 8 healthy"
     endpoint: status
-    validation: stratified_group_split_by_subject
+    validation: nested_stratified_subject_cv_after_participant_median_aggregation
     licence: CC_BY_4_0
   parkinsons_progression:
     source: https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring
     local_file: data/public/uci_parkinsons_telemonitoring.csv
     modality: repeated_home_voice_features
-    cohort: "5,875 recordings; 42 early-stage PD participants"
     endpoints: [motor_UPDRS, total_UPDRS]
     validation: group_holdout_by_subject
-    licence: CC_BY_4_0
-    caveat: all_subjects_have_PD_this_is_regression_not_diagnosis
+    caveat: all_subjects_have_PD_target_scores_are_interpolated
+  parkinsons_dyskinesia:
+    source: https://zenodo.org/records/10724649
+    file: ALAMEDA_PD_dyskinesia_dataset.csv
+    modality: wrist_accelerometer_derived_features
+    endpoints: [dyskinesia_label_1, dyskinesia_label_2]
+    validation: group_split_by_subject_id
+    status: workflow_download_and_schema_inspection
+  parkinsons_tremor:
+    source: https://zenodo.org/records/10782573
+    file: ALAMEDA_PD_tremor_dataset.csv
+    modality: wrist_accelerometer_derived_features
+    endpoints: [Constancy_of_rest, Kinetic_tremor, Postural_tremor, Rest_tremor]
+    validation: group_split_by_subject_id
+    status: workflow_download_and_schema_inspection
   multiple_sclerosis_belt:
     source: https://zenodo.org/records/10782633
     doi: 10.5281/zenodo.10782633
     files: [B4_MS_Jan_2024_cleaned.csv, B6_MS_Jan_2024_cleaned.csv]
-    modalities: [accelerometer, gyroscope]
+    modality: accelerometer_gyroscope
     sample_rate_hz: 100
     sample_count: 17135
-    licence: CC_BY_4_0
-    access: open_zenodo_record
-    usage: exploratory_movement_characterization_only
-    caveat: no_healthy_control_or_clinical_severity_labels_included
+    usage: participant_belt_specific_mobility_feature_characterization
+    caveat: no_healthy_control_or_clinical_severity_labels_in_this_record
+  alameda_multi_disease_insoles:
+    source: https://zenodo.org/records/10724684
+    files: [annotations.zip, insoles.zip]
+    modalities: [insole_pressure_or_load, clinical_annotations]
+    diseases_in_source_description: [parkinsons, multiple_sclerosis, stroke]
+    status: workflow_download_and_archive_inspection
+  stroke_rehabilitation_activity:
+    source: https://zenodo.org/records/10785265
+    file: tasks_all_total.csv
+    cohort_reported: 11_stroke_patients
+    modality: bracelet_accelerometer
+    target: rehabilitation_activity_task
+    status: workflow_download_and_schema_inspection
+    caveat: task_recognition_not_stroke_diagnosis
   mrs_meta_analysis:
     source: https://github.com/agudmundson/mrs-database
     publication: https://doi.org/10.1016/j.ab.2023.115227
-    local_files:
-      - data/public/mrs_clinical_concentration_meta.csv
-      - data/public/mrs_healthy_concentration_meta.csv
+    files: [data/public/mrs_clinical_concentration_meta.csv, data/public/mrs_healthy_concentration_meta.csv]
     modality: study_level_pooled_1H_MRS_metabolite_estimates
     usage: descriptive_reference_analysis_only
-    caveat: not_individual_spectra_or_patient_level_rows
+    caveat: not_individual_spectra_or_patient_level_records
   brain_lesions_mrs_raw:
     source: https://data.mendeley.com/datasets/v3gwhkyjsg/3
-    status: unavailable_as_of_2026_12_09
-    caveat: version_3_metadata_only_no_files_available
-  mci_dementia:
-    source: https://talkbank.org/dementia/access.html
-    modality: speech_and_transcripts
-    access: registration_or_controlled_researcher_access
-  stroke_aphasia:
-    source: https://aphasia.talkbank.org/
-    modality: speech_and_language_tasks
-    access: verify_current_talkbank_terms
-  epilepsy_eeg:
-    source: https://physionet.org/content/chbmit/1.0.0/
-    modality: scalp_EEG
-    access: open_licensed_but_42_6GB_total
-    note: subset_and_subject_wise_validation_required
-  alzheimers_mci_imaging:
-    source: https://adni.loni.usc.edu/data-samples/access-data/
-    modality: brain_imaging_and_clinical_assessment
-    access: application_and_data_use_agreement
+    status: unavailable_files_not_verified
+    caveat: do_not_create_a_patient_classifier_from_metadata_only

@@ -66,17 +66,65 @@ jobs:
         run: python scripts/fetch_zenodo.py --record 10782633 --list
       - name: Download B4 and B6 sensor CSVs with checksum verification
         run: |
-          python scripts/fetch_zenodo.py --record 10782633 --filename B4_MS_Jan_2024_cleaned.csv --output data/raw/alameda
-          python scripts/fetch_zenodo.py --record 10782633 --filename B6_MS_Jan_2024_cleaned.csv --output data/raw/alameda
-      - name: Inspect and summarize actual MS sensor traces
+          python scripts/fetch_zenodo.py --record 10782633 --filename B4_MS_Jan_2024_cleaned.csv --output data/raw/alameda_ms
+          python scripts/fetch_zenodo.py --record 10782633 --filename B6_MS_Jan_2024_cleaned.csv --output data/raw/alameda_ms
+      - name: Inspect and summarize patient/belt-specific MS sensor traces
         run: |
           python scripts/process_alameda_ms.py \
-            --input data/raw/alameda/B4_MS_Jan_2024_cleaned.csv data/raw/alameda/B6_MS_Jan_2024_cleaned.csv \
+            --input data/raw/alameda_ms/B4_MS_Jan_2024_cleaned.csv data/raw/alameda_ms/B6_MS_Jan_2024_cleaned.csv \
             --output outputs/alameda_ms
           cat outputs/alameda_ms/dataset_summary.json
       - uses: actions/upload-artifact@v4
         with:
           name: neurosense-alameda-ms-real-sensor-data-summary
           path: outputs/alameda_ms/
+          if-no-files-found: error
+          retention-days: 30
+
+  alameda-multidisease-labelled-data:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install data inspection dependencies
+        run: pip install pandas openpyxl
+      - name: List public ALAMEDA record metadata and licences
+        run: |
+          python scripts/fetch_zenodo.py --record 10724649 --list
+          python scripts/fetch_zenodo.py --record 10782573 --list
+          python scripts/fetch_zenodo.py --record 10724684 --list
+          python scripts/fetch_zenodo.py --record 10785265 --list
+      - name: Download labelled Parkinson tremor and dyskinesia tables
+        run: |
+          python scripts/fetch_zenodo.py --record 10724649 --filename ALAMEDA_PD_dyskinesia_dataset.csv --output data/raw/alameda_pd
+          python scripts/fetch_zenodo.py --record 10782573 --filename ALAMEDA_PD_tremor_dataset.csv --output data/raw/alameda_pd
+      - name: Download multi-disease insoles with medical annotations
+        run: |
+          python scripts/fetch_zenodo.py --record 10724684 --filename annotations.zip --output data/raw/alameda_insoles
+          python scripts/fetch_zenodo.py --record 10724684 --filename insoles.zip --output data/raw/alameda_insoles
+      - name: Download stroke rehabilitation activity labels
+        run: |
+          python scripts/fetch_zenodo.py --record 10785265 --filename tasks_all_total.csv --output data/raw/alameda_stroke
+      - name: Inspect real labels, participants and archive contents
+        run: |
+          python scripts/inspect_alameda_multidisease.py \
+            --csv data/raw/alameda_pd/ALAMEDA_PD_dyskinesia_dataset.csv \
+                  data/raw/alameda_pd/ALAMEDA_PD_tremor_dataset.csv \
+                  data/raw/alameda_stroke/tasks_all_total.csv \
+            --zip data/raw/alameda_insoles/annotations.zip data/raw/alameda_insoles/insoles.zip \
+            --output outputs/alameda_multidisease
+          cat outputs/alameda_multidisease/dataset_inspection.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neurosense-alameda-multidisease-real-data-and-schema
+          path: |
+            data/raw/alameda_pd/
+            data/raw/alameda_insoles/
+            data/raw/alameda_stroke/
+            outputs/alameda_multidisease/
           if-no-files-found: error
           retention-days: 30
