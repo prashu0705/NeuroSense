@@ -32,17 +32,16 @@ jobs:
             --clinical data/public/mrs_clinical_concentration_meta.csv \
             --healthy data/public/mrs_healthy_concentration_meta.csv \
             --output outputs/mrs_meta
-      - name: Add experiment summary to workflow
+      - name: Publish experiment summary
         run: |
           cat outputs/uci_parkinsons/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           d=json.load(open("outputs/mrs_meta/mrs_meta_overview.json"))
-          print("\n## MRS meta-analysis data inventory")
-          print(f"- Clinical summary rows: {d['clinical_rows']}")
-          print(f"- Healthy summary rows: {d['healthy_rows']}")
-          print(f"- Clinical groups: {', '.join(d['clinical_groups'])}")
-          print("- These are pooled study-level estimates, not individual patient spectra.")
+          print("\n## MRS meta-analysis inventory")
+          print(f"- Clinical pooled rows: {d['clinical_rows']}")
+          print(f"- Healthy pooled rows: {d['healthy_rows']}")
+          print("- These are study-level summaries, not patient spectra.")
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -61,23 +60,30 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install data processing dependencies
-        run: pip install numpy pandas
-      - name: List the official Zenodo record assets
-        run: python scripts/fetch_zenodo.py --record 10782633 --list
-      - name: Download B4 and B6 sensor CSVs with checksum verification
+        run: pip install numpy pandas openpyxl
+      - name: Download MS belt traces and clinical annotation workbook
         run: |
           python scripts/fetch_zenodo.py --record 10782633 --filename B4_MS_Jan_2024_cleaned.csv --output data/raw/alameda_ms
           python scripts/fetch_zenodo.py --record 10782633 --filename B6_MS_Jan_2024_cleaned.csv --output data/raw/alameda_ms
-      - name: Inspect and summarize patient/belt-specific MS sensor traces
+          python scripts/fetch_zenodo.py --record 10724684 --filename annotations.zip --output data/raw/alameda_ms
+          python scripts/fetch_zenodo.py --record 10724684 --filename insoles.zip --output data/raw/alameda_ms
+      - name: Process subject/belt-specific sensor windows
         run: |
           python scripts/process_alameda_ms.py \
             --input data/raw/alameda_ms/B4_MS_Jan_2024_cleaned.csv data/raw/alameda_ms/B6_MS_Jan_2024_cleaned.csv \
             --output outputs/alameda_ms
-          cat outputs/alameda_ms/dataset_summary.json
+          python scripts/process_alameda_insoles.py \
+            --insoles-zip data/raw/alameda_ms/insoles.zip \
+            --annotations-zip data/raw/alameda_ms/annotations.zip \
+            --output outputs/alameda_ms_insoles
       - uses: actions/upload-artifact@v4
         with:
-          name: neurosense-alameda-ms-real-sensor-data-summary
-          path: outputs/alameda_ms/
+          name: neurosense-alameda-ms-real-sensor-and-clinical-summary
+          path: |
+            outputs/alameda_ms/
+            outputs/alameda_ms_insoles/
+            data/raw/alameda_ms/B4_MS_Jan_2024_cleaned.csv
+            data/raw/alameda_ms/B6_MS_Jan_2024_cleaned.csv
           if-no-files-found: error
           retention-days: 30
 
@@ -90,26 +96,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install data inspection dependencies
-        run: pip install pandas openpyxl
-      - name: List public ALAMEDA record metadata and licences
+      - name: Install ML and data dependencies
+        run: pip install numpy pandas scipy scikit-learn matplotlib joblib openpyxl
+      - name: List official Zenodo record metadata and licences
         run: |
           python scripts/fetch_zenodo.py --record 10724649 --list
           python scripts/fetch_zenodo.py --record 10782573 --list
           python scripts/fetch_zenodo.py --record 10724684 --list
           python scripts/fetch_zenodo.py --record 10785265 --list
-      - name: Download labelled Parkinson tremor and dyskinesia tables
+      - name: Download labelled PD, insole annotation and stroke activity sources
         run: |
           python scripts/fetch_zenodo.py --record 10724649 --filename ALAMEDA_PD_dyskinesia_dataset.csv --output data/raw/alameda_pd
           python scripts/fetch_zenodo.py --record 10782573 --filename ALAMEDA_PD_tremor_dataset.csv --output data/raw/alameda_pd
-      - name: Download multi-disease insoles with medical annotations
-        run: |
           python scripts/fetch_zenodo.py --record 10724684 --filename annotations.zip --output data/raw/alameda_insoles
           python scripts/fetch_zenodo.py --record 10724684 --filename insoles.zip --output data/raw/alameda_insoles
-      - name: Download stroke rehabilitation activity labels
-        run: |
           python scripts/fetch_zenodo.py --record 10785265 --filename tasks_all_total.csv --output data/raw/alameda_stroke
-      - name: Inspect real labels, participants and archive contents
+      - name: Inspect original source schemas and labels
         run: |
           python scripts/inspect_alameda_multidisease.py \
             --csv data/raw/alameda_pd/ALAMEDA_PD_dyskinesia_dataset.csv \
@@ -117,14 +119,64 @@ jobs:
                   data/raw/alameda_stroke/tasks_all_total.csv \
             --zip data/raw/alameda_insoles/annotations.zip data/raw/alameda_insoles/insoles.zip \
             --output outputs/alameda_multidisease
-          cat outputs/alameda_multidisease/dataset_inspection.json
+      - name: Train participant-held-out PD dyskinesia and tremor symptom models
+        run: |
+          python scripts/train_alameda_pd_movement.py \
+            --dyskinesia data/raw/alameda_pd/ALAMEDA_PD_dyskinesia_dataset.csv \
+            --tremor data/raw/alameda_pd/ALAMEDA_PD_tremor_dataset.csv \
+            --output outputs/alameda_pd_symptoms
+      - name: Train participant-held-out stroke rehabilitation activity model
+        run: |
+          python scripts/train_stroke_rehab_activity.py \
+            --input data/raw/alameda_stroke/tasks_all_total.csv \
+            --output outputs/stroke_rehab
+      - name: Link stroke mobility features to clinical assessments (exploratory only)
+        run: |
+          python scripts/link_stroke_rehab_annotations.py \
+            --windows outputs/stroke_rehab/stroke_rehab_windows_oof.csv \
+            --annotations-zip data/raw/alameda_insoles/annotations.zip \
+            --output outputs/stroke_rehab_clinical
+      - name: Inspect exact timestamp-matched MS insole assessments
+        run: |
+          python scripts/process_alameda_insoles.py \
+            --insoles-zip data/raw/alameda_insoles/insoles.zip \
+            --annotations-zip data/raw/alameda_insoles/annotations.zip \
+            --output outputs/alameda_ms_insoles
+      - name: Publish task results and limitations
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          pd=json.load(open("outputs/alameda_pd_symptoms/summary.json"))
+          st=json.load(open("outputs/stroke_rehab/stroke_rehab_activity_results.json"))
+          cl=json.load(open("outputs/stroke_rehab_clinical/summary.json"))
+          ms=json.load(open("outputs/alameda_ms_insoles/summary.json"))
+          print("## ALAMEDA Parkinson's within-disease symptom tasks")
+          for name,v in pd["results"].items():
+              if "metrics_subject_weighted_oof" in v:
+                  m=v["metrics_subject_weighted_oof"]
+                  print(f"- {name}: AUC={m['roc_auc']:.3f}, balanced accuracy={m['balanced_accuracy']:.3f}; dummy BAcc={v['dummy_prior_baseline_subject_weighted']['balanced_accuracy']:.3f}")
+              else:
+                  print(f"- {name}: not evaluated — insufficient positive/negative participants")
+          print("\n## Stroke rehabilitation activity recognition (not stroke diagnosis)")
+          print(f"- Participants: {st['participants']}; tasks: {len(st['task_classes'])}; windows: {st['windows']}")
+          print(f"- Subject-weighted macro-F1={st['metrics_subject_weighted_oof']['macro_f1']:.3f}; BAcc={st['metrics_subject_weighted_oof']['balanced_accuracy']:.3f}")
+          print(f"- Dummy baseline macro-F1={st['dummy_most_frequent_baseline']['macro_f1']:.3f}")
+          print("\n## Stroke clinical linkage (exploratory)")
+          print(f"- Sensor patients matched to clinical scores: {cl['matched_clinical_subjects']}; tests={cl['correlation_tests']}; small-sample associations are exploratory only.")
+          print("\n## MS insole strict linkage")
+          print(f"- 6MWT JSON files: {ms['ms_6mwt_insole_files']}; strict timestamp-linked EDSS records: {ms['strict_matches_with_edss_within_120s']}. No model trained.")
+          PY
       - uses: actions/upload-artifact@v4
         with:
-          name: neurosense-alameda-multidisease-real-data-and-schema
+          name: neurosense-alameda-multidisease-models-and-results
           path: |
-            data/raw/alameda_pd/
-            data/raw/alameda_insoles/
-            data/raw/alameda_stroke/
             outputs/alameda_multidisease/
+            outputs/alameda_pd_symptoms/
+            outputs/stroke_rehab/
+            outputs/stroke_rehab_clinical/
+            outputs/alameda_ms_insoles/
+            data/raw/alameda_pd/*.csv
+            data/raw/alameda_stroke/tasks_all_total.csv
+            data/raw/alameda_insoles/insoles.zip
           if-no-files-found: error
           retention-days: 30
