@@ -39,15 +39,36 @@ def sha_id(value):
     return hashlib.sha256(str(value).encode()).hexdigest()[:12]
 
 def read_source_csv(path):
-    # Zenodo's BarKA exports use semicolon delimiters; inspect the real header rather
-    # than relying on pandas' comma default.
-    with open(path,"r",encoding="utf-8-sig",errors="replace") as stream:
-        header=stream.readline()
-    delimiter=max([",",";","\\t"],key=header.count)
-    frame=pd.read_csv(path,sep=delimiter,low_memory=False)
+    # The Zenodo exports may be semicolon- or comma-delimited. Test parsers against
+    # the actual required header fields; do not guess from extension or default comma.
+    expected={"fakeid","faketime","weekday","steps","heartrate","sleepstage","phase"}
+    choices=[";",",","\\t"]
+    chosen=None
+    for sep in choices:
+        sample=pd.read_csv(path,sep=sep,nrows=3,encoding="utf-8-sig",low_memory=False)
+        norm={''.join(ch for ch in str(c).lower() if ch.isalnum()) for c in sample.columns}
+        if expected.issubset(norm):
+            chosen=sep
+            break
+    if chosen is None:
+        sample=pd.read_csv(path,sep=None,engine="python",nrows=3,encoding="utf-8-sig")
+        norm={''.join(ch for ch in str(c).lower() if ch.isalnum()) for c in sample.columns}
+        if expected.issubset(norm):
+            chosen=None
+        else:
+            raise ValueError(f"Could not identify BarKA-MS delimiter/schema; observed columns: {sample.columns.tolist()}")
+    frame=pd.read_csv(path,sep=chosen,engine="python" if chosen is None else "c",
+                      encoding="utf-8-sig",low_memory=False)
+    # Canonicalize known field names case-insensitively, preserving all other columns.
+    wanted={"fakeid":"fakeID","faketime":"fakeTime","weekday":"WeekDay",
+            "steps":"Steps","heartrate":"HeartRate","sleepstage":"SleepStage","phase":"Phase"}
+    renames={}
+    for col in frame.columns:
+        key=''.join(ch for ch in str(col).lower() if ch.isalnum())
+        if key in wanted: renames[col]=wanted[key]
+    frame=frame.rename(columns=renames)
     frame.columns=[str(c).strip() for c in frame.columns]
     return frame
-
 def aggregate_fitbit(path):
     df=read_source_csv(path)
     required={"fakeID","fakeTime","WeekDay","Steps","HeartRate","SleepStage","Phase"}
